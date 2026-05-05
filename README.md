@@ -3,10 +3,10 @@
 A declarative CLI tool that generates and manages a full Docker stack from a single `manifest.yaml` file.
 
 ## Live Server
-- **Server IP:** YOUR_EC2_PUBLIC_IP
+- **Server IP:** 54.173.35.56
 
 ## GitHub Repo
-https://github.com/YOUR_GITHUB_USERNAME/hng-stage4
+https://github.com/Adeboyles/hng-stage4
 
 ## Language Choice
 - **CLI:** Python — clean syntax, easy YAML parsing, great subprocess support
