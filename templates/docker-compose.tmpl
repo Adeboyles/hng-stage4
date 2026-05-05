@@ -1,0 +1,42 @@
+services:
+
+  appservice:
+    image: {{SERVICE_IMAGE}}
+    environment:
+      - MODE={{MODE}}
+      - APP_VERSION={{APP_VERSION}}
+      - APP_PORT={{APP_PORT}}
+    networks:
+      - {{NETWORK_NAME}}
+    volumes:
+      - applogs:/var/log/app
+    restart: unless-stopped
+    user: "appuser"
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:{{APP_PORT}}/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    image: {{NGINX_IMAGE}}
+    ports:
+      - "{{NGINX_PORT}}:{{NGINX_PORT}}"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginxlogs:/var/log/nginx
+    networks:
+      - {{NETWORK_NAME}}
+    restart: unless-stopped
+    depends_on:
+      - appservice
+
+networks:
+  {{NETWORK_NAME}}:
+    driver: {{NETWORK_DRIVER}}
+
+volumes:
+  applogs:
+  nginxlogs:
