@@ -41,8 +41,10 @@ services:
       - "--addr=0.0.0.0:8181"
       - "--log-level=error"
       - "/policies"
+      - "/data"
     volumes:
       - ./policies:/policies:ro
+      - ./policies/data:/data:ro
     ports:
       - "127.0.0.1:8181:8181"
     networks:

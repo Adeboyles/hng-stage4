@@ -63,3 +63,12 @@
 {"event": "status_scrape", "metrics": {"total_requests": 33.0, "error_requests": 0, "error_rate": 0.0, "avg_latency_ms": 0.0, "p99_latency_ms": 0.0, "available": true}, "infra_pass": true, "canary_pass": true, "timestamp": "2026-05-06T18:40:16.813542+00:00"}
 {"event": "status_scrape", "metrics": {"total_requests": 35.0, "error_requests": 0, "error_rate": 0.0, "avg_latency_ms": 0.0, "p99_latency_ms": 0.0, "available": true}, "infra_pass": true, "canary_pass": true, "timestamp": "2026-05-06T18:40:21.828827+00:00"}
 {"event": "promote_success", "mode": "canary", "timestamp": "2026-05-06T18:40:38.192473+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T18:53:06.043449+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:00:28.370332+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:06:41.013864+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:07:52.595158+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:22:37.830105+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:26:00.598736+00:00"}
+{"event": "deploy_blocked", "reason": "infra_policy_failed", "stats": {"disk_free_gb": 14.8, "cpu_load": 0.01, "mem_used_pct": 16.0}, "timestamp": "2026-05-06T19:29:29.070467+00:00"}
+{"event": "deploy_blocked", "reason": "infra_policy_failed", "stats": {"disk_free_gb": 14.8, "cpu_load": 0.32, "mem_used_pct": 15.67}, "timestamp": "2026-05-06T19:32:11.037784+00:00"}
+{"event": "deploy_success", "mode": "canary", "timestamp": "2026-05-06T19:34:02.146828+00:00"}

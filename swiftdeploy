@@ -353,6 +353,28 @@ def cmd_deploy():
 
     cmd_init()
 
+    # Start OPA first
+    print("\n[*] Starting OPA first...")
+    run(f"docker compose -f {COMPOSE_FILE} up -d opa")
+
+    # Wait for OPA to be ready
+    print("\n[*] Waiting for OPA to be ready...")
+    opa_ready = False
+    for i in range(10):
+        try:
+            resp = requests.get(f"{OPA_URL}/health", timeout=2)
+            if resp.status_code == 200:
+                opa_ready = True
+                print("    [✓] OPA is ready")
+                break
+        except Exception:
+            pass
+        time.sleep(3)
+        print(f"    Waiting for OPA... ({(i+1)*3}s)")
+
+    if not opa_ready:
+        print("    [WARN] OPA did not become ready in time")
+
     # Pre-deploy OPA check
     print("\n[*] Running pre-deploy policy checks...")
     stats = get_host_stats()
@@ -374,6 +396,7 @@ def cmd_deploy():
             "reason": "infra_policy_failed",
             "stats": stats
         })
+        run(f"docker compose -f {COMPOSE_FILE} down", check=False)
         sys.exit(1)
 
     print("\n[*] Starting stack...")
