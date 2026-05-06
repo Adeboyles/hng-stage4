@@ -33,9 +33,27 @@ services:
     depends_on:
       - appservice
 
+  opa:
+    image: openpolicyagent/opa:latest
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=error"
+      - "/policies"
+    volumes:
+      - ./policies:/policies:ro
+    ports:
+      - "127.0.0.1:8181:8181"
+    networks:
+      - internal-net
+    restart: unless-stopped
+
 networks:
   {{NETWORK_NAME}}:
     driver: {{NETWORK_DRIVER}}
+  internal-net:
+    driver: bridge
 
 volumes:
   applogs:

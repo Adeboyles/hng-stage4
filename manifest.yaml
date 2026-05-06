@@ -6,7 +6,7 @@ nginx:
   port: 8080
 services:
   image: swift-deploy-1-node:latest
-  mode: stable
+  mode: canary
   port: 3000
   proxy_timeout: 30s
   version: 1.0.0

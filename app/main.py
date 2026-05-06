@@ -2,7 +2,8 @@ import os
 import time
 import random
 from datetime import datetime, timezone
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, Response
+from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
 
@@ -13,6 +14,33 @@ PORT = int(os.environ.get("APP_PORT", 3000))
 START_TIME = time.time()
 
 chaos_state = {"mode": None, "duration": 0, "rate": 0.0}
+
+# Prometheus metrics
+REQUEST_COUNT = Counter(
+    'http_requests_total',
+    'Total HTTP requests',
+    ['method', 'path', 'status_code']
+)
+REQUEST_LATENCY = Histogram(
+    'http_request_duration_seconds',
+    'HTTP request latency',
+    ['method', 'path'],
+    buckets=[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0]
+)
+UPTIME_GAUGE = Gauge('app_uptime_seconds', 'App uptime in seconds')
+MODE_GAUGE = Gauge('app_mode', 'App mode: 0=stable 1=canary')
+CHAOS_GAUGE = Gauge('chaos_active', 'Chaos state: 0=none 1=slow 2=error')
+
+
+def update_gauges():
+    UPTIME_GAUGE.set(time.time() - START_TIME)
+    MODE_GAUGE.set(1 if MODE == "canary" else 0)
+    if chaos_state["mode"] == "slow":
+        CHAOS_GAUGE.set(1)
+    elif chaos_state["mode"] == "error":
+        CHAOS_GAUGE.set(2)
+    else:
+        CHAOS_GAUGE.set(0)
 
 
 def apply_chaos():
@@ -29,6 +57,23 @@ def make_response(data, status=200):
     if MODE == "canary":
         resp.headers["X-Mode"] = "canary"
     return resp, status
+
+
+@app.before_request
+def start_timer():
+    request._start_time = time.time()
+
+
+@app.after_request
+def record_metrics(response):
+    latency = time.time() - request._start_time
+    path = request.path
+    method = request.method
+    status = str(response.status_code)
+    REQUEST_COUNT.labels(method=method, path=path, status_code=status).inc()
+    REQUEST_LATENCY.labels(method=method, path=path).observe(latency)
+    update_gauges()
+    return response
 
 
 @app.route("/")
@@ -55,6 +100,12 @@ def healthz():
         "uptime": uptime
     }
     return make_response(data)
+
+
+@app.route("/metrics")
+def metrics():
+    update_gauges()
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
 @app.route("/chaos", methods=["POST"])
