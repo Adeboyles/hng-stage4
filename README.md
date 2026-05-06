@@ -5,6 +5,9 @@ A declarative CLI tool that generates and manages a full Docker stack from a sin
 ## Live Server
 - **Server IP:** 54.173.35.56
 
+## Blog Post
+https://medium.com/@oluwoleadeboye3/how-i-built-swiftdeploy-a-cli-that-writes-its-own-infrastructure-files-a0c18df073ee
+
 ## GitHub Repo
 https://github.com/Adeboyles/hng-stage4
 
